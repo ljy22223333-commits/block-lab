@@ -1,1 +1,1 @@
-export const SERVER = "https://kzhuedprobtegssoaqhm.supabase.co/functions/v1/sci", VERSION = "1.0.0", DATE = "12월 25일";
+export const SERVER = "https://kzhuedprobtegssoaqhm.supabase.co/functions/v1/sci", VERSION = "1.1.0", DATE = "12월 25일";
