@@ -1,0 +1,12 @@
+/* 앱을 켤 때의 문. door.js가 html에 shut을 붙였을 때만 보임 */
+#door{display:none}html.shut{background:#ffc400}html.shut #door{display:block!important;position:fixed;left:0;top:0;right:0;bottom:0;z-index:99;overflow:hidden;pointer-events:none}
+html.shut #door .in{position:absolute;left:0;top:0;width:100%;height:100%;will-change:transform}
+#door .w{position:absolute;left:0;top:0;right:0;bottom:calc(var(--dp)*.9205 - 1px);background:#ffc400 url(i/wall.webp) repeat var(--dx) bottom/calc(var(--dp)*16) calc(var(--dp)*7.364)}
+#door .e{position:absolute;left:0;right:0;bottom:0;height:calc(var(--dp)*.9205 + 1px);background:url(i/edge.webp) repeat-x var(--de) 0/calc(var(--dp)*4) 100%}
+#door .s{position:absolute;left:0;right:0;top:100%;height:70px;background:linear-gradient(#0a142088,#0a142000)}
+#door img{position:absolute;left:var(--dl);top:var(--dt);width:var(--dw);height:auto}
+#door p{position:absolute;left:50%;top:66%;transform:translateX(-50%);width:max-content;max-width:min(560px,calc(100% - 36px));margin:0;padding:14px 20px;background:#222429;color:#fff;font-weight:900;font-size:17px;line-height:1.4;text-align:center;box-shadow:inset 0 3px 0 #5b5f66,inset 0 -4px 0 #0b0c0e,10px 12px 12px -2px #3a270088}#door p[hidden]{display:none}
+/* 문이 올라가는 동안 위쪽 메뉴 블록은 기다렸다가 꽂힘 */
+html.shut:not(.rise) .mb{animation-play-state:paused}
+html.lift #door .in{transform:translateY(calc(-100% - 80px));transition:transform .82s cubic-bezier(.65,0,.35,1)}
+@media (prefers-reduced-motion:reduce){html.lift #door .in{transform:none;opacity:0;transition:opacity .18s}}

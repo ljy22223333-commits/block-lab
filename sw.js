@@ -1,6 +1,6 @@
 // 로그인한 기기에서만 잠긴 내용을 풀어서 보여 줌. 열쇠가 없으면 로그인 화면(껍데기)만 나감
 importScripts('pack.js');
-const ROOT = new URL('./', location).pathname, SHELL = ['index.html', 'shell.js', 'pack.js', 'api.js', 'config.js', 'shell.css', 'manifest.webmanifest', 'f/b.woff2', 'f/g.woff2', 'i/180.png', 'i/192.png', 'i/tile.webp', 'i/dark.webp', 'i/hero.webp'];
+const ROOT = new URL('./', location).pathname, SHELL = ['index.html', 'shell.js', 'pack.js', 'api.js', 'config.js', 'shell.css', 'gate.js', 'door.js', 'door.css', 'manifest.webmanifest', 'f/b.woff2', 'f/g.woff2', 'i/180.png', 'i/192.png', 'i/tile.webp', ...['wall', 'edge', 'sign', 'bed', 'locks', 'lockb', 'k_white', 'k_red', 'k_teal', 'k_orange', 'k_sky', 'k_lime'].map(n => `i/${n}.webp`)];
 let M = null, film = null;
 const load = async () => ({ key: await Pack.get('meta', 'key'), cur: await Pack.get('meta', 'cur') });
 addEventListener('install', e => e.waitUntil((async () => { for (const p of SHELL) { const r = await fetch(p, { cache: 'reload' }); if (r.ok) await Pack.put('file', 'shell:' + p, { t: r.headers.get('content-type'), b: await r.arrayBuffer() }); } await skipWaiting(); })()));
@@ -17,6 +17,7 @@ async function content(q, [name, type, size, group], key) {
 }
 async function shell(q, p) {
   const kept = async () => { const f = await Pack.get('file', 'shell:' + p); return f ? new Response(f.b, { headers: { 'content-type': f.t || '' } }) : null; };
+  if (/^(i\/|door\.)/.test(p)) { const k = await kept(); if (k) { fetch(p, { cache: 'no-cache' }).then(async r => { if (r.ok) await Pack.put('file', 'shell:' + p, { t: r.headers.get('content-type'), b: await r.arrayBuffer() }); }).catch(() => { }); return k; } }      // 문 그림은 기기에 있는 것을 먼저 내보내고 뒤에서 새것으로 바꿈
   if (SHELL.includes(p)) { const c = new AbortController(), t = setTimeout(() => c.abort(), 4000); try { const r = await fetch(p, { cache: 'no-cache', signal: c.signal }); if (r.ok) { const b = await r.arrayBuffer(), y = r.headers.get('content-type'); await Pack.put('file', 'shell:' + p, { t: y, b }); return new Response(b, { headers: { 'content-type': y || '' } }); } } catch { } finally { clearTimeout(t); } return await kept() || new Response('', { status: 504 }); }
   return fetch(q).catch(() => new Response('', { status: 504 }));
 }
