@@ -11,7 +11,7 @@ async function serve(e, p) {
   return shell(e.request, nav ? 'index.html' : p);
 }
 async function content(q, [name, type, size, group], key) {
-  let b; if (film?.name === name) b = film.b; else { b = await Pack.unlock(await Pack.bytes(name), key); if (group === 'film') film = { name, b }; } const H = { 'content-type': type, 'cache-control': 'no-cache', 'accept-ranges': 'bytes', 'x-content-type-options': 'nosniff' }, r = /^bytes=(\d*)-(\d*)$/.exec(q.headers.get('range') || '');
+  let b; if (film?.name === name) b = film.b; else { b = await Pack.unlock(await Pack.bytes(name), key); if (/film$/.test(group || '')) film = { name, b }; } const H = { 'content-type': type, 'cache-control': 'no-cache', 'accept-ranges': 'bytes', 'x-content-type-options': 'nosniff' }, r = /^bytes=(\d*)-(\d*)$/.exec(q.headers.get('range') || '');
   if (r && (r[1] || r[2])) { const n = b.byteLength, s = r[1] ? +r[1] : Math.max(0, n - +r[2]), t = r[1] && r[2] ? Math.min(+r[2], n - 1) : n - 1; if (s >= n) return new Response('', { status: 416, headers: { 'content-range': `bytes */${n}` } }); return new Response(b.slice(s, t + 1), { status: 206, headers: { ...H, 'content-range': `bytes ${s}-${t}/${n}`, 'content-length': String(t - s + 1) } }); }
   return new Response(b, { headers: { ...H, 'content-length': String(b.byteLength) } });
 }
