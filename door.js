@@ -1,7 +1,16 @@
 // 앱을 켤 때의 문. 앱 첫 화면(index.html)의 맨 앞에서 불리고, 화면이 준비되면(body에 ok) 문이 올라감. 창을 연 뒤 첫 번째에만 나옴
 {
   const root = document.documentElement, KEY = 'door'; let seen = false; try { seen = !!sessionStorage.getItem(KEY); } catch { }
-  if (!seen && location.hash !== '#works') {
+  // 앱이 다 열리기 전에 꺼지고 다시 켜지기를 되풀이하는지 셈. 세 번째에는 앱을 안 부르고, 새 판이 있으면 받은 뒤 사람이 누르기를 기다림
+  const OPEN = 'sci-open', count = () => { try { const c = JSON.parse(sessionStorage.getItem(OPEN) || 'null'); return c && Date.now() - c.t < 12e4 ? c.n : 0; } catch { return 0; } }, note = n => { try { n ? sessionStorage.setItem(OPEN, JSON.stringify({ n, t: Date.now() })) : sessionStorage.removeItem(OPEN); } catch { } };
+  try { sessionStorage.removeItem('sci-back'); } catch { } const times = count(), held = times >= 2; note(held ? 0 : times + 1);
+  if (held) {
+    window.stop?.(); const el = (t, css, text) => { const e = document.createElement(t); e.style.cssText = css; if (text) e.textContent = text; return e; }, b = document.body || root.appendChild(document.createElement('body')); b.textContent = '';
+    const box = el('div', 'position:fixed;inset:0;z-index:9;display:grid;place-content:center;justify-items:center;gap:16px;padding:28px;text-align:center;background:#2b2c31;color:#fffaf0;font:600 17px/1.6 "Gothic A1",sans-serif'), h = el('h1', 'margin:0;font-size:26px;line-height:1.3', '앱이 여는 도중에 자꾸 꺼졌어요'), p = el('p', 'margin:0;max-width:30em', '아이들 기록과 비밀번호는 그대로 있어요. 새로 고친 판이 있는지 보고 있어요.'), go = el('button', 'font:inherit;font-size:19px;padding:12px 30px;border:0;border-radius:12px;background:#ffc800;color:#1d1c1a', '다시 열기');
+    go.type = 'button'; go.onclick = () => location.replace('./'); box.append(h, p, go); b.append(box);
+    const s = document.createElement('script'); s.src = 'pack.js'; s.onload = async () => { try { const n = await self.Pack.fetchNew(); p.textContent = '아이들 기록과 비밀번호는 그대로 있어요. ' + (n ? '새로 고친 판을 받았으니 다시 열어 주세요.' : '다른 앱과 창을 닫은 뒤 다시 열어 주세요. 그래도 꺼지면 Claude에게 알려 주세요.'); } catch { p.textContent = '아이들 기록과 비밀번호는 그대로 있어요. 인터넷을 확인하고 다시 열어 주세요.'; } }; (document.head || root).append(s);
+  } else { addEventListener('pagehide', () => { if (document.body?.classList.contains('ok')) note(0); }); setTimeout(() => note(0), 20000); }
+  if (!held && !seen && location.hash !== '#works') {
     root.classList.add('shut'); const set = (k, v) => root.style.setProperty(k, v.toFixed(2) + 'px');
     // 값은 gate.js의 닫힌 모습, gate_splash.py의 시작 그림과 같아야 함
     const size = () => { const W = innerWidth, H = innerHeight, p = Math.max(30, Math.min(54, Math.max(W, H) / 26)), s = Math.min(W / 17.2, 52, H * .5 / 4.7708); set('--dp', p); set('--dx', (W / 2) % (16 * p)); set('--de', W / 2 - 2 * p); set('--dw', 17.6 * s); set('--dl', W / 2 - 8.8 * s); set('--dt', H * .42 - 4.7708 * s / 2); }; size(); addEventListener('resize', size);
