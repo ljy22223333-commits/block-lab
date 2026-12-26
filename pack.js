@@ -11,11 +11,16 @@ self.Pack = (() => {
   async function bytes(name, cache) { let b = await get('file', name); if (b) return b; b = await down(name, cache); await put('file', name, b).catch(() => { }); return b; }
   // 풀어서 줌. 기기에 둔 것이 깨져 안 풀리면 그 조각만 버리고 새로 받음
   async function plain(name, key) { const b = await bytes(name); try { return await unlock(b, key); } catch { await del('file', name).catch(() => { }); return unlock(await bytes(name, 'reload'), key); } }
-  const setKey = async hex => put('meta', 'key', await crypto.subtle.importKey('raw', Uint8Array.from(hex.match(/../g), x => parseInt(x, 16)), 'AES-GCM', false, ['decrypt']));
+  // 여는 열쇠. 사파리는 CryptoKey를 넣어 두면 뒤에서 일하는 쪽(sw.js)에서 빈 값으로 읽힐 수 있어서(12-26 실제로 겪음), 글자 그대로의 바이트를 raw에 두고 쓸 때마다 열쇠로 바꿈. 옛 key는 raw가 없을 때만 씀
+  // 뒤에서 일하는 쪽에 한마디 건네고 들었다는 답을 기다림. 답이 없어도 2초면 넘어감
+  const tell = m => new Promise(ok => { const c = self.navigator?.serviceWorker?.controller; if (!c?.postMessage) return ok(); const h = new MessageChannel(); h.port1.onmessage = () => { h.port1.close(); ok(); }; setTimeout(ok, 2000); c.postMessage(m, [h.port2]); });
+  let hold = null; const make = raw => crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
+  const raw = async () => hold || await get('meta', 'raw') || null, theKey = async () => { const b = await raw(); return b ? make(b) : await get('meta', 'key') || null; };
+  const setKey = async hex => { const b = Uint8Array.from(hex.match(/../g), x => parseInt(x, 16)); hold = b; await put('meta', 'raw', b).catch(e => console.error(e)); await make(b).then(k => put('meta', 'key', k)).catch(() => { }); }, take = b => { hold = b; };
   // 새 판이 있으면 바탕 파일을 모두 받아 두고 next에 적음. 받는 도중에 끊기면 다음에 이어 받음
   // fix: 판이 같아도 목록부터 다시 받고, 기기에 둔 바탕 조각이 정말 풀리는지 하나씩 보아 안 풀리는 것만 새로 받음
   async function fetchNew(step, fix) {
-    const key = await get('meta', 'key'); if (!key) return null; const r = await fetch('pack.json', { cache: 'no-store' }); if (!r.ok) throw new Error('pack ' + r.status); const p = await r.json(), cur = await get('meta', 'cur'), nx = await get('meta', 'next');
+    const key = await theKey(); if (!key) return null; const r = await fetch('pack.json', { cache: 'no-store' }); if (!r.ok) throw new Error('pack ' + r.status); const p = await r.json(), cur = await get('meta', 'cur'), nx = await get('meta', 'next');
     if (!fix) { if (cur?.index === p.index) { if (nx) await del('meta', 'next'); return null; } if (nx?.index === p.index) return nx; }
     const files = JSON.parse(new TextDecoder().decode(await unlock(await down(p.index, fix ? 'reload' : 'default'), key))), old = new Set(await keys('file')), used = new Set(Object.values(cur?.files || nx?.files || {}).filter(f => f[3] && !film(f) && old.has(f[0])).map(f => f[3])), L = [...new Map(Object.values(files).filter(f => !f[3] || used.has(f[3])).map(f => [f[0], f[2]]))], all = L.reduce((s, f) => s + f[1], 0); let done = 0, i = 0;
     await Promise.all([0, 1, 2, 3].map(async () => { while (i < L.length) { const [n, z] = L[i++]; if (fix || !old.has(n)) await plain(n, key); done += z; step?.(done / all); } })); const have = new Set(await keys('file')); if (!L.every(f => have.has(f[0]))) throw new Error('storage'); const m = { v: p.v, d: p.d, index: p.index, files }; await put('meta', 'next', m); return m;
@@ -31,5 +36,5 @@ self.Pack = (() => {
   async function part(groups, step) { const g = new Set([].concat(groups)); return pull(await lacks(f => g.has(f[3])), step); }
   // 모든 작품. size: 이 기기가 쓰는 그림('~s' 폰, '~l' 큰 화면). left는 남은 크기만 셈
   const mine = size => f => !/~[sl]$/.test(f[3]) || f[3].endsWith(size), whole = async (size, step) => pull((await lacks(mine(size))).sort((a, b) => film(a) - film(b)), step), left = async size => (await lacks(mine(size))).reduce((s, f) => s + f[2], 0);
-  return { get, put, del, keys, unlock, bytes, plain, setKey, fetchNew, promote, extra, part, whole, left, lock: async () => { await del('meta', 'key'); for (const k of await keys('file')) if (String(k).startsWith('v:')) await del('file', k); } };
+  return { get, put, del, keys, unlock, bytes, plain, setKey, raw, theKey, take, tell, fetchNew, promote, extra, part, whole, left, lock: async () => { hold = null; await tell({ bye: 1 }); await del('meta', 'raw'); await del('meta', 'key'); for (const k of await keys('file')) if (String(k).startsWith('v:')) await del('file', k); } };
 })();

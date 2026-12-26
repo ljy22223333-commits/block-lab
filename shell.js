@@ -28,14 +28,14 @@ const off = () => until(say('인터넷이 끊겼어요', '와이파이를 확인
 const NOTE = 'sci-back', HERE = 'sci-here', box = k => { try { return window[k]; } catch { return null; } }, read = (s, k) => { try { return JSON.parse(box(s)?.getItem(k) || 'null'); } catch { return null; } }, write = (s, k, v) => { try { v == null ? box(s)?.removeItem(k) : box(s)?.setItem(k, JSON.stringify(v)); } catch { } };
 const back = { get n() { const b = read('sessionStorage', NOTE); return b && Date.now() - b.t < 3e5 ? b.n : 0; }, set n(n) { write('sessionStorage', NOTE, n ? { n, t: Date.now() } : null); } };
 const within = (p, ms) => Promise.race([p, wait(ms).then(() => null)]), err = e => String(!e?.name || e.name === 'Error' ? e?.message || e : e.name).slice(0, 60);
-const probe = async () => { try { const c = new AbortController(), t = setTimeout(() => c.abort(), 45000); try { const r = await fetch('ready', { cache: 'no-store', signal: c.signal }), j = /json/.test(r.headers.get('content-type') || '') ? await r.json() : null; return j?.sci ? j : { ok: false, why: 'nosw' }; } finally { clearTimeout(t); } } catch (e) { return { ok: false, why: err(e) }; } };
+const probe = async () => { try { const c = new AbortController(), t = setTimeout(() => c.abort(), 45000); try { const r = await fetch('ready', { cache: 'no-store', signal: c.signal }), j = /json/.test(r.headers.get('content-type') || '') ? await r.json() : null; return j?.sci > 1 ? j : { ok: false, why: 'nosw' }; } finally { clearTimeout(t); } } catch (e) { return { ok: false, why: err(e) }; } };
 const swReady = async () => { const S = navigator.serviceWorker; await within(S.ready, 12000); if (!S.controller) await new Promise(ok => { S.addEventListener('controllerchange', ok, { once: true }); setTimeout(ok, 4000); }); };
 // 옛 판의 일꾼이 아직 답하고 있으면 새 일꾼으로 바뀔 때까지 기다림
 const asked = async () => { let r = await probe(); for (let i = 0; i < 10 && r.why === 'nosw'; i++) { const g = await within(navigator.serviceWorker.getRegistration(), 3000); if (i && !g?.installing && !g?.waiting && i > 2) break; await wait(1000); r = await probe(); } return r; };
 const jump = async n => { back.n = n; await gate.leave(); location.replace('./'); };
 // 화면을 새로 부르지 않고 이 자리에서 앱을 엶(뒤에서 일하는 쪽은 답하는데 사파리가 자꾸 첫 화면만 다시 줄 때)
 async function here() { const r = await fetch('index.html', { cache: 'no-store' }), h = await r.text(); if (!h.includes('app.js')) return false; back.n = 0; write('localStorage', HERE, Date.now()); await gate.leave(); document.open(); document.write(h); document.close(); return true; }
-const BECAUSE = [[/storage|quota|promote/i, '이 기기에 저장할 자리가 모자라요. 안 쓰는 앱이나 사진을 조금 지운 뒤 다시 눌러 주세요.'], [/nosw|SecurityError/, '브라우저가 앱을 여는 일을 막고 있어요. 이 창을 닫고 새 창에서 다시 열어 주세요.'], [/^Store|InvalidState|Unknown|Transaction|store/i, '브라우저의 저장 칸이 답하지 않아요. 브라우저를 완전히 껐다가 다시 열어 주세요.'], [/download|pack|fetch|network|load|abort/i, '앱 파일을 다 받지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.'], [/./, '앱을 여는 데 문제가 생겼어요. 다시 눌러도 같으면 아래 글자를 알려 주세요.']];
+const BECAUSE = [[/storage|quota|promote/i, '이 기기에 저장할 자리가 모자라요. 안 쓰는 앱이나 사진을 조금 지운 뒤 다시 눌러 주세요.'], [/nosw|SecurityError/, '브라우저가 앱을 여는 일을 막고 있어요. 이 창을 닫고 새 창에서 다시 열어 주세요.'], [/^Store|InvalidState|Unknown|Transaction|store|nokey/i, '브라우저의 저장 칸이 답하지 않아요. 브라우저를 완전히 껐다가 다시 열어 주세요.'], [/download|pack|fetch|network|load|abort/i, '앱 파일을 다 받지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.'], [/./, '앱을 여는 데 문제가 생겼어요. 다시 눌러도 같으면 아래 글자를 알려 주세요.']];
 const stop = why => { back.n = 0; write('localStorage', HERE, null); return say('여기서 잠깐 멈췄어요', BECAUSE.find(b => b[0].test(why || '?'))[1] + ' 아이들 기록과 비밀번호는 그대로 있어요.', { list: [`까닭: ${why || '알 수 없음'}`], ok: '다시 해 보기', send: fill }); };
 let got = 0, busy = false; const bar = x => { got = x; gate.bar?.set(x); };
 async function fill() {
@@ -44,21 +44,25 @@ async function fill() {
     const n = back.n, had = await Pack.get('meta', 'cur') || await Pack.get('meta', 'next'), deep = async () => { try { await Pack.fetchNew(bar, true); return true; } catch (e) { console.error(e); bad = err(e); if (e.name === 'OperationError') throw e; return false; } };
     if (n) await deep(); else try { await Pack.fetchNew(bar); } catch (e) { if (!had) throw e; bad = err(e); }
     gate.bar?.set(1); await swReady(); let r = await asked();
+    if (r.why === 'nokey') { if (!await Pack.raw() && !await fresh()) { await Pack.lock().catch(() => { }); return void await login(); } await give(); r = await asked(); if (r.why === 'nokey') r.why = 'nokey 화면 ' + (await Pack.get('meta', 'raw').catch(() => 0) ? '있음' : '없음'); }
     if (r.ok && (n >= 2 || Date.now() - (read('localStorage', HERE) || 0) < 864e5)) { if (await here()) return; r = { ok: false, why: 'here' }; }
     if (r.ok && n < 2) { if (n) await renew(); return await jump(n + 1); }
-    if (n >= 2) return await stop(r.why === 'nokey' || r.why === 'nopack' ? r.said || bad || r.why : r.why);
-    if (r.why === 'nokey' && token.get()) { const k = await ask({ do: 'key' }); if (k.ok && k.key) await Pack.setKey(k.key); }
+    if (n >= 2) return await stop(r.why === 'nopack' ? r.said || bad || r.why : r.why);
     if (!n) { await deep(); r = await asked(); if (r.ok) return await jump(1); }
     await renew(); await jump(2);
   } catch (e) { console.error(e); if (e.name === 'OperationError') { await Pack.lock().catch(() => { }); if (!fill.again && token.get()) { fill.again = true; busy = false; return start(); } } if (/storage|quota|^Store/i.test(err(e))) return void await stop(err(e)); busy = false; until(say('받다가 끊겼어요', navigator.onLine ? '받은 것은 그대로 있어요. 누르면 이어서 받아요.' : '받은 것은 그대로 있어요. 인터넷이 이어지면 저절로 이어서 받아요.', { bar: got || true, ok: '이어서 받기', send: fill }), fill); } finally { busy = false; }
 }
+// 여는 열쇠를 서버에서 다시 받음(로그인은 그대로). 못 받으면 false. 로그아웃된 기기면 로그인 표시도 지움
+async function fresh() { if (!token.get()) return false; const k = await ask({ do: 'key' }); if (k.ok && k.key) { await Pack.setKey(k.key).catch(e => console.error(e)); return true; } if (k.why === 'login') token.set(''); return k.why === 'offline' || k.why === 'server' ? !!await Pack.theKey() : false; }
+const give = async () => { const b = await Pack.raw(); if (b) await Pack.tell({ raw: b }); };
 // 뒤에서 일하는 쪽을 지움. 다음에 이 화면이 열리면 start()가 새로 세움. 받아 둔 것, 로그인, 아이 기록은 건드리지 않음
 async function renew() { try { for (const g of await within(navigator.serviceWorker.getRegistrations(), 5000) || []) if (g.scope === new URL('./', location.href).href) await within(g.unregister(), 5000); } catch (e) { console.error(e); } }
 async function start() {
   if (!('serviceWorker' in navigator) || !crypto?.subtle) return say('이 창에서는 열 수 없어요', '비공개 창이면 보통 창에서 열어 주세요.');
-  if (!Pack.plain) try { await import('./pack.js?n=' + Date.now()); } catch (e) { console.error(e); }      // 기기에 남은 옛 pack.js가 왔을 때
-  try { await navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }); if (await Pack.get('meta', 'key')) return fill(); } catch (e) { console.error(e); return say('이 창에는 저장할 수 없어요', '비공개 창이면 보통 창에서 열어 주세요.', { ok: '다시 해 보기', send: start }); }
-  if (token.get()) { const r = await ask({ do: 'key' }); if (r.ok && r.key) { await Pack.setKey(r.key); return fill(); } if (r.why === 'login') token.set(''); }
+  if (!Pack.theKey) try { await import('./pack.js?n=' + Date.now()); } catch (e) { console.error(e); }      // 기기에 남은 옛 pack.js가 왔을 때
+  let old = false; try { await navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }); if (await Pack.get('meta', 'raw')) return fill(); old = !!await Pack.get('meta', 'key'); } catch (e) { console.error(e); return say('이 창에는 저장할 수 없어요', '비공개 창이면 보통 창에서 열어 주세요.', { ok: '다시 해 보기', send: start }); }
+  if (token.get()) { const r = await ask({ do: 'key' }); if (r.ok && r.key) { await Pack.setKey(r.key); return fill(); } if (r.why === 'login') { token.set(''); old = false; } }
+  if (old) return fill();
   const r = await ask({ do: 'status' }); if (!r.ok) return r.why === 'offline' ? off() : say('서버가 답하지 않아요', WHY(r), { ok: '다시 해 보기', send: start, links: home() }); return r.ready ? login() : setup();
 }
 start();
