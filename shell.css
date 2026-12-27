@@ -20,3 +20,5 @@ h1{font:400 32px/1.15 B,G,sans-serif;color:#ffc800;text-wrap:balance}.tx{font-si
 .code{display:flex;flex-wrap:wrap;justify-content:center;background:#fff;color:#17181b;border:3px solid #17181b;padding:9px 16px 5px;margin:2px 0 6px;-webkit-user-select:text;user-select:text}.code b{font:400 30px/1.25 B,G,sans-serif;text-align:center;white-space:nowrap}.code s{text-decoration:none;opacity:.35;margin-left:.1em}
 .time{font:400 52px/1.15 B,G,sans-serif}.small .time{font-size:36px}ol{text-align:left;padding-left:1.3em;display:grid;gap:5px;margin-bottom:8px}
 .steps{display:flex;gap:6px}.steps span{width:30px;height:46px;padding-top:18px;background:url(i/k_white.webp) no-repeat 0 0/100% 100%;text-align:center;font:400 20px/27px B,G,sans-serif;color:#17181b;opacity:.32}.steps .now,.steps .past{opacity:1}.steps .past{background-image:url(i/k_teal.webp);color:#fff}.small .steps span{width:20px;height:31px;padding-top:12px;font-size:13px;line-height:18px}
+/* 읽기 쉬운 글씨 */
+.tx{line-height:1.55}.err{line-height:1.45}.panel.large .tx{font-size:20px}.small .tx{font-size:16px}.lk{font-size:17px}.eye{font-size:17.5px}h1{line-height:1.25}
