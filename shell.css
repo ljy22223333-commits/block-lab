@@ -1,12 +1,12 @@
 @font-face{font-family:B;src:url(f/b.woff2) format("woff2")}@font-face{font-family:G;src:url(f/g.woff2) format("woff2")}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;background:#ffc400;color:#17181b;font:600 17px/1.4 G,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overscroll-behavior:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#4f5a8c;color:#17181b;font:600 17px/1.4 G,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overscroll-behavior:none}
 /* 안쪽 여백은 자리를 재는 데에만 씀(노치와 아래 막대) */
 #box{position:fixed;left:0;top:0;width:100%;height:100%;overflow:hidden;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
 [hidden]{display:none!important}h1,p,ol{margin:0;padding:0}button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
-.wall,.edge,.spr{position:absolute;left:0;pointer-events:none;-webkit-user-select:none;user-select:none}.wall{top:0;width:100%;background:#ffc400 url(i/wall.webp) repeat}.edge{bottom:0;width:100%;background:url(i/edge.webp) repeat-x}.spr{display:block;max-width:none;will-change:transform}
-/* 문에 붙은 검정 판: 간판과 같은 검정 블록 */
-.panel{position:absolute;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;background:#222429;color:#fff;padding:22px 24px;box-shadow:inset 0 3px 0 #5b5f66,inset 3px 0 0 #3d4046,inset 0 -4px 0 #0b0c0e,16px 18px 14px -2px #3a270088}.panel.small{padding-block:12px}
+.wall,.edge,.spr{position:absolute;left:0;pointer-events:none;-webkit-user-select:none;user-select:none}.wall{top:0;width:100%;background:#4f5a8c url(i/wall.webp) no-repeat}.edge{bottom:0;width:100%;background:url(i/edge.webp) repeat-x}.spr{display:block;max-width:none;will-change:transform}
+/* 길 위에 놓인 말과 단추. 상자는 없음 */
+.panel{position:absolute;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;background:none;color:#fff;padding:22px 24px}.panel.small{padding-block:12px}
 form{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}.small form{gap:5px}
 h1{font:400 32px/1.15 B,G,sans-serif;color:#ffc800;text-wrap:balance}.tx{font-size:17px;text-wrap:balance;margin-bottom:4px}.small .tx{font-size:15px;margin-bottom:0}.large .tx{font-size:19px}
 .err{color:#ffb4a4;font-size:17px;line-height:1.35;min-height:23px}.small .err{font-size:15px;min-height:20px}
@@ -22,3 +22,6 @@ h1{font:400 32px/1.15 B,G,sans-serif;color:#ffc800;text-wrap:balance}.tx{font-si
 .steps{display:flex;gap:6px}.steps span{width:30px;height:46px;padding-top:18px;background:url(i/k_white.webp) no-repeat 0 0/100% 100%;text-align:center;font:400 20px/27px B,G,sans-serif;color:#17181b;opacity:.32}.steps .now,.steps .past{opacity:1}.steps .past{background-image:url(i/k_teal.webp);color:#fff}.small .steps span{width:20px;height:31px;padding-top:12px;font-size:13px;line-height:18px}
 /* 읽기 쉬운 글씨 */
 .tx{line-height:1.55}.err{line-height:1.45}.panel.large .tx{font-size:20px}.small .tx{font-size:16px}.lk{font-size:17px}.eye{font-size:17.5px}h1{line-height:1.25}
+/* 한 길: 말은 종이 위에 바로 놓고, 길과 겹쳐도 읽히게 둘레를 종이색으로 두름 */
+h1{color:#fff}h1,.tx,.lk,.eye,.time,ol,.err{text-shadow:0 0 6px #3d4672,0 0 6px #3d4672,0 0 12px #3d4672}.err{color:#ffd0c4;font-weight:800}.studs{border-radius:8px}.code{border:0;border-radius:8px}.eye i{border-radius:4px}
+.wall{transition:background-position .38s cubic-bezier(.5,0,.3,1)}@media (prefers-reduced-motion:reduce){.wall{transition:none}}
