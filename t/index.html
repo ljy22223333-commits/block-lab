@@ -40,7 +40,7 @@ window.kid = async n => { const P = JSON.parse(localStorage.getItem('science-bui
 window.reset = () => { localStorage.removeItem('science-builder'); sessionStorage.clear(); };
 window.say = L => L.map((p, i) => '#' + i + ' ' + p.D().body.dataset.mode + ' ' + p.btns() + ' ' + p.E()).join('\n');
 window.kit = A => A.W().eval("import('/block-lab/t/a/kit/play.js')");
-window.VER = '142052'; window.LOG = [];
+window.VER = '142423'; window.LOG = [];
 const ev2 = (A, type, x, y, b = 1, el) => { const w = A.W(), e = el || (type === 'pointerdown' ? A.at(x, y) : A.D().querySelector('#c')); e.dispatchEvent(new w.PointerEvent(type, { bubbles: true, cancelable: true, composed: true, clientX: x, clientY: y, pointerId: 1, pointerType: 'touch', isPrimary: true, button: type === 'pointermove' ? -1 : 0, buttons: b, view: w })); return e; };
 const imp = (A, f) => A.W().eval(`import('/block-lab/t/a/${f}')`), fr = (A, n = 1) => new Promise(r => { let k = n; const f = () => k-- > 0 ? A.W().requestAnimationFrame(f) : r(); f(); setTimeout(r, 400); });
 window.tools = async A => { if (A.K?.doc === A.D()) return A.K; const [P, WO, AR, B, BK, M, L, C] = await Promise.all(['kit/play.js', 'kit/world.js', 'kit/art.js', 'kit/build.js', 'kit/book.js', 'kit/mission.js', 'kit/list.js', 'kit/cat.js'].map(f => imp(A, f))); const id = A.W().location.hash.slice(1), it = L.itemOf(id); return A.K = { doc: A.D(), P, WO, AR, B, BK, M, C, id, W: P.W, D: (await imp(A, `${it.kit}/mission.js`)).default[id], desk: P.desk, st: P.st }; };
