@@ -12,7 +12,7 @@
     go.type = 'button'; go.onclick = () => location.replace('./'); let L = []; try { L = JSON.parse(localStorage.getItem('sci-log') || '[]').slice(-7); } catch { } const log = el('p', 'margin:0;font-size:13px;opacity:.75;white-space:pre-line', L.join('\n')); box.append(h, p, go, log); b.append(box);
     const s = document.createElement('script'); s.src = 'pack.js'; s.onload = async () => { try { const n = await self.Pack.fetchNew(); p.textContent = '아이들 기록과 비밀번호는 그대로 있어요. ' + (n ? '새로 고친 판을 받았으니 다시 열어 주세요.' : '다른 앱과 창을 닫은 뒤 다시 열어 주세요. 그래도 꺼지면 Claude에게 알려 주세요.'); } catch { p.textContent = '아이들 기록과 비밀번호는 그대로 있어요. 인터넷을 확인하고 다시 열어 주세요.'; } }; (document.head || root).append(s);
   } else { addEventListener('pagehide', () => { if (document.body?.classList.contains('ok')) { trail('나감'); well(); } }); setTimeout(() => { trail('45초 켜져 있음'); well(); }, 45000); }
-  if (!held && !seen && location.hash !== '#works') {
+  if (!held && !seen && !/^#(works|make)$/.test(location.hash)) {
     root.classList.add('shut'); const set = (k, v) => root.style.setProperty(k, v.toFixed(2) + 'px');
     // 값은 gate.js의 닫힌 모습, gate_splash.py의 시작 그림과 같아야 함
     const size = () => { const W = innerWidth, H = innerHeight, p = Math.max(30, Math.min(54, Math.max(W, H) / 26)), s = Math.min(W / 17.2, 52, H * .5 / 4.7708); set('--dp', p); set('--dx', (W / 2) % (16 * p)); set('--de', W / 2 - 2 * p); set('--dw', 17.6 * s); set('--dl', W / 2 - 8.8 * s); set('--dt', H * .42 - 4.7708 * s / 2); }; size(); addEventListener('resize', size);
