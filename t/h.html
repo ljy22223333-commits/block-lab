@@ -1,6 +1,7 @@
 <!DOCTYPE html><html lang="ko"><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width"><title>시험</title>
 <style>body{margin:0;font:14px sans-serif;background:#ddd}#bar{display:flex;gap:4px;padding:4px}textarea{flex:1;height:34px}pre{margin:0;padding:4px;height:40px;overflow:auto;background:#fff;white-space:pre-wrap;font-size:11px}iframe{border:0;display:block;background:#fff;transform-origin:0 0}</style>
 <div id="bar"><textarea id="cmd" aria-label="cmd"></textarea><button id="run">run</button></div><pre id="out" role="log" aria-label="out"></pre><iframe id="f" title="app"></iframe>
+<script src="p.js"></script>
 <script>
 const f = document.getElementById('f'), out = document.getElementById('out'), log = []; let errs = [];
 const W = () => f.contentWindow, D = () => f.contentDocument, sleep = ms => new Promise(r => setTimeout(r, ms));
